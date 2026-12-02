@@ -56,6 +56,8 @@ export function CartDrawer() {
                 message: formData.message,
               },
               items: cart.map(item => ({
+                id: item.id,
+                category: item.category,
                 name: item.name,
                 quantity: item.quantity,
                 price: item.price,
@@ -84,12 +86,19 @@ export function CartDrawer() {
             delivery: {
               recipientName: formData.recipientName,
               phone: formData.recipientPhone,
+              recipientPhone: formData.recipientPhone,
               address: formData.address,
               city: formData.city,
               message: formData.message,
-              deliveryDate: formData.deliveryDate
+              deliveryDate: formData.deliveryDate,
+              date: formData.deliveryDate
             },
-            items: cart.map(item => ({ name: item.name, quantity: item.quantity }))
+            items: cart.map(item => ({
+              id: item.id,
+              category: item.category,
+              name: item.name,
+              quantity: item.quantity,
+            }))
           }),
         });
 
