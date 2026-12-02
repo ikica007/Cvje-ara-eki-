@@ -91,7 +91,7 @@ export function CategoryTemplate({ title, description, images, onBack, hidePrice
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedColor, setSelectedColor] = useState<string>('all');
   const [selectedPriceRange, setSelectedPriceRange] = useState<string>('all');
-  const [maxPriceLimit, setMaxPriceLimit] = useState<number>(450);
+  const [maxPriceLimit, setMaxPriceLimit] = useState<number>(550);
   const [sortBy, setSortBy] = useState<'default' | 'popular' | 'priceAsc' | 'priceDesc'>('default');
   const [bestsellerOnly, setBestsellerOnly] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
@@ -163,7 +163,7 @@ export function CategoryTemplate({ title, description, images, onBack, hidePrice
     setSearchQuery('');
     setSelectedColor('all');
     setSelectedPriceRange('all');
-    setMaxPriceLimit(450);
+    setMaxPriceLimit(550);
     setSortBy('default');
     setBestsellerOnly(false);
   };
@@ -306,7 +306,7 @@ export function CategoryTemplate({ title, description, images, onBack, hidePrice
                   <input
                     type="range"
                     min="10"
-                    max="450"
+                    max="550"
                     step="5"
                     value={maxPriceLimit}
                     onChange={(e) => {
@@ -330,7 +330,7 @@ export function CategoryTemplate({ title, description, images, onBack, hidePrice
                       key={range.key}
                       onClick={() => {
                         setSelectedPriceRange(range.key);
-                        setMaxPriceLimit(450); // reset slider if using pills
+                        setMaxPriceLimit(550); // reset slider if using pills
                       }}
                       className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all border ${
                         selectedPriceRange === range.key
