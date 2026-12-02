@@ -24,8 +24,6 @@ const CLOUDINARY_IMAGES = [
   "/images/buketi2_pmi14s.jpg",
   "/images/buketi1_qr1ta5.jpg",
   "/images/buketi68_itvsvc.jpg",
-  "/images/buketi51_rcdutt.jpg",
-  "/images/buketi50_zibwfb.jpg",
   "/images/buketi54_nmfonc.jpg",
   "/images/buketi55_sxbf4b.jpg",
   "/images/buketi56_ky9w6t.jpg",
