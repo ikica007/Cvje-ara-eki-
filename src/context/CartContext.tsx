@@ -1,4 +1,18 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { CATEGORY_PRICES } from '../data/prices';
+
+// v2: stare korpe (prije promjene cijena dec 2026) se ne učitavaju
+const CART_KEY = 'cvjecara_cart_v2';
+
+// Cijenu svake stavke uvijek uzmi iz aktuelnog cjenovnika; stavke bez cijene izbaci
+function osvjeziCijene(items: CartItem[]): CartItem[] {
+  return items.flatMap((item) => {
+    const rest = item.id?.startsWith(`${item.category}-`) ? item.id.slice(item.category.length + 1) : '';
+    const m = rest.match(/^(\d+)(?:-|$)/);
+    const price = m ? CATEGORY_PRICES[item.category]?.[Number(m[1])]?.price : undefined;
+    return price && price > 0 ? [{ ...item, price }] : [];
+  });
+}
 
 export interface Product {
   id: string;
@@ -30,8 +44,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Očitaj korpu iz localStorage pri prvom učitavanju
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
-      const savedCart = localStorage.getItem('cvjecara_cart');
-      return savedCart ? JSON.parse(savedCart) : [];
+      // Poslije uspješnog plaćanja karticom kupac se vraća sa ?payment=success — korpa kreće prazna
+      if (new URLSearchParams(window.location.search).get('payment') === 'success') {
+        return [];
+      }
+      localStorage.removeItem('cvjecara_cart');
+      const savedCart = localStorage.getItem(CART_KEY);
+      return savedCart ? osvjeziCijene(JSON.parse(savedCart)) : [];
     } catch (error) {
       console.error('Error parsing cart from localStorage:', error);
       return [];
@@ -42,7 +61,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // Sačuvaj korpu u localStorage svaki put kada se promijeni
   React.useEffect(() => {
-    localStorage.setItem('cvjecara_cart', JSON.stringify(cart));
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
   }, [cart]);
 
   const addToCart = (product: Product) => {
