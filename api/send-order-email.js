@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { izracunajNarudzbu } from './_katalog.js';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -7,15 +8,24 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { customer, delivery, items, amount, reference } = req.body ?? {};
+  const { customer, delivery, items, reference } = req.body ?? {};
 
   if (!customer?.name) {
     return res.status(400).json({ error: 'Podaci nisu kompletni.' });
   }
 
-  const stavke = items && items.length > 0
-    ? items.map(i => `${i.quantity}x ${i.name} — ${(i.price).toFixed(2)} EUR`).join('<br>')
-    : 'Nije navedeno';
+  // Iznos i cijene se računaju na serveru iz kataloga, ne iz browsera
+  let narudzba;
+  try {
+    narudzba = izracunajNarudzbu(items);
+  } catch (e) {
+    return res.status(400).json({ error: e.message });
+  }
+
+  const amount = narudzba.centi / 100;
+  const stavke = narudzba.stavke
+    .map(s => `${s.kolicina}x ${s.naziv} — ${s.cijena.toFixed(2)} EUR`)
+    .join('<br>');
 
   try {
     await resend.emails.send({

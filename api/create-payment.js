@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { izracunajNarudzbu } from './_katalog.js';
 
 const USER_AGENT = 'CvjecaraScekic/1.0 (+https://cvjecarascekic.vercel.app)';
 
@@ -31,10 +32,24 @@ export default async function handler(req, res) {
 
   const { amount, customer, delivery, items } = req.body ?? {};
 
-  const centi = Math.round((amount || 0) * 100);
+  // Iznos se računa na serveru iz kataloga — iznos iz browsera se NE koristi za naplatu
+  let narudzba;
+  try {
+    narudzba = izracunajNarudzbu(items);
+  } catch (e) {
+    return res.status(400).json({ error: e.message });
+  }
+
+  const centi = narudzba.centi;
 
   if (!centi || centi < 100 || centi > 500000) {
     return res.status(400).json({ error: 'Neispravan iznos.' });
+  }
+
+  // Ako korpa kupca pokazuje drugi iznos (npr. stara korpa poslije promjene cijena), ne naplaćujemo
+  if (Math.round((Number(amount) || 0) * 100) !== centi) {
+    console.warn('Iznos iz korpe se ne poklapa sa katalogom:', { korpa: amount, katalog: centi / 100 });
+    return res.status(409).json({ error: 'Cijene su u međuvremenu ažurirane. Osvježite stranicu i pokušajte ponovo.' });
   }
 
   if (!customer?.name) {
@@ -45,9 +60,9 @@ export default async function handler(req, res) {
   const ime = dijelovi[0] || '';
   const prezime = dijelovi.slice(1).join(' ') || '';
 
-  const stavke = items && items.length > 0
-    ? items.map(i => `${i.quantity}x ${i.name}${i.price ? ` — ${Number(i.price).toFixed(2)} EUR` : ''}`).join('<br>')
-    : 'Nije navedeno';
+  const stavke = narudzba.stavke
+    .map(s => `${s.kolicina}x ${s.naziv} — ${s.cijena.toFixed(2)} EUR`)
+    .join('<br>');
 
   const reference = `CS-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const successLink = `${env.siteUrl}/?payment=success&ref=${reference}`;
@@ -82,7 +97,7 @@ export default async function handler(req, res) {
 
     // 2. HPP
     const opisDijelovi = [
-      items?.map(i => `${i.quantity}x ${i.name}`).join(', ') || 'Narudžba',
+      narudzba.stavke.map(s => `${s.kolicina}x ${s.naziv}`).join(', ') || 'Narudžba',
       delivery?.recipientName ? `Primalac: ${delivery.recipientName}` : '',
     ].filter(Boolean);
 
