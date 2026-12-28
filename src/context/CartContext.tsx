@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { CATEGORY_PRICES } from '../data/prices';
+import { dodatoUKorpu } from '../utils/analytics';
 
 // v2: stare korpe (prije promjene cijena dec 2026) se ne učitavaju
 const CART_KEY = 'cvjecara_cart_v2';
@@ -65,6 +66,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [cart]);
 
   const addToCart = (product: Product) => {
+    dodatoUKorpu(product);
     setCart((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
