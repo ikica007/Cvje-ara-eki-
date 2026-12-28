@@ -21,7 +21,7 @@ export interface GaStavka {
 }
 
 const STRANICE: Record<string, [string, string]> = {
-  home: ['/', 'Početna'],
+  home: ['/', document.title],
   gallery: ['/galerija', 'Galerija'],
   svadbene: ['/svadbene-dekoracije', 'Svadbene dekoracije'],
   'xl-buketi': ['/xl-xxxl-buketi', 'XL-XXXL buketi'],
@@ -35,15 +35,12 @@ const STRANICE: Record<string, [string, string]> = {
   kinder: ['/kinder-aranzmani', 'Kinder aranžmani'],
 };
 
-// Zapamti odakle je posjetilac došao prije nego što App očisti adresu
-const pocetniParametri = new URLSearchParams(window.location.search);
-const povratakSaBanke = pocetniParametri.get('payment');
-pocetniParametri.delete('payment');
-pocetniParametri.delete('ref');
+// Zapamti prije nego što App očisti adresu
+const povratakSaBanke = new URLSearchParams(window.location.search).get('payment');
 
 let ucitano = false;
 let trenutna = 'home';
-let zadnjaPoslata = '';
+let zadnjaPoslata = 'home'; // početnu GA sam upiše pri učitavanju
 
 function citaj(kljuc: string): string | null {
   try {
@@ -67,10 +64,15 @@ export function pristanak(): 'da' | 'ne' | null {
   return v === 'da' || v === 'ne' ? v : null;
 }
 
+function adresaStranice() {
+  const [putanja, naslov] = STRANICE[trenutna] ?? [`/${trenutna}`, trenutna];
+  return { page_location: `${window.location.origin}${putanja}`, page_title: naslov };
+}
+
 function posalji(dogadjaj: string, podaci: Record<string, unknown> = {}) {
   if (!ucitano || pristanak() !== 'da') return;
   try {
-    window.gtag('event', dogadjaj, podaci);
+    window.gtag('event', dogadjaj, { ...adresaStranice(), ...podaci });
   } catch {
     /* analitika nikad ne smije da obori sajt */
   }
@@ -93,11 +95,9 @@ function ucitajGA() {
     analytics_storage: 'granted',
   });
   window.gtag('js', new Date());
-  window.gtag('config', GA_ID, {
-    send_page_view: false,
-    // Povratak sa stranice banke nije nova posjeta "sa banke"
-    ...(povratakSaBanke ? { ignore_referrer: 'true' } : {}),
-  });
+  // Config sam šalje page_view za početnu (sajt se uvijek otvara na njoj).
+  // Povratak sa stranice banke nije nova posjeta "sa banke".
+  window.gtag('config', GA_ID, povratakSaBanke ? { ignore_referrer: 'true' } : {});
 
   const s = document.createElement('script');
   s.async = true;
@@ -110,13 +110,8 @@ function ucitajGA() {
 
 function posaljiStranicu() {
   if (!ucitano || zadnjaPoslata === trenutna) return;
-  const [putanja, naslov] = STRANICE[trenutna] ?? [`/${trenutna}`, trenutna];
-  const upit = zadnjaPoslata === '' ? pocetniParametri.toString() : '';
   zadnjaPoslata = trenutna;
-  posalji('page_view', {
-    page_location: `${window.location.origin}${putanja}${upit ? `?${upit}` : ''}`,
-    page_title: naslov,
-  });
+  posalji('page_view');
 }
 
 function gaStavke(stavke: GaStavka[]) {
