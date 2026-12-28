@@ -21,6 +21,8 @@ import { FullGallery } from './components/FullGallery';
 
 import { CartProvider } from './context/CartContext';
 import { CartDrawer } from './components/CartDrawer';
+import { CookieConsent } from './components/CookieConsent';
+import { pokreniAnalitiku, pratiKontaktKlikove, prikaziStranicu } from './utils/analytics';
 
 type Category = 'home' | 'gallery' | 'svadbene' | 'xl-buketi' | 'buketi' | 'korpe' | 'box' | '101-ruza' | 'rodjendani' | 'events' | 'slatki' | 'kinder';
 
@@ -60,7 +62,13 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    prikaziStranicu(activeCategory);
   }, [activeCategory]);
+
+  useEffect(() => {
+    pokreniAnalitiku();
+    return pratiKontaktKlikove();
+  }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -107,6 +115,7 @@ export default function App() {
         </main>
         <Footer />
         <CartDrawer />
+        <CookieConsent />
         {showPaymentNotif && (
           <PaymentNotification
             status={paymentStatus}
