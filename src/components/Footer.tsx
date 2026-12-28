@@ -1,5 +1,6 @@
 import React from 'react';
 import { MapPin, Phone, Mail, Instagram, Facebook } from 'lucide-react';
+import { OTVORI_KOLACICE } from './CookieConsent';
 
 export function Footer() {
   return (
@@ -82,6 +83,7 @@ export function Footer() {
               <li><span className="text-sm">PIB: 03087131</span></li>
               <li><a href="/uslovi-koriscenja.html" className="hover:text-brand-pink transition-all text-sm">Uslovi korišćenja</a></li>
               <li><a href="/politika-privatnosti.html" className="hover:text-brand-pink transition-all text-sm">Politika privatnosti</a></li>
+              <li><button type="button" onClick={() => window.dispatchEvent(new Event(OTVORI_KOLACICE))} className="hover:text-brand-pink transition-all text-sm text-left">Podešavanje kolačića</button></li>
             </ul>
           </div>
         </div>

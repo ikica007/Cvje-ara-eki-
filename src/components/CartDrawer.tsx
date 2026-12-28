@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCart } from '../context/CartContext';
+import { narudzbaPouzecem, placanjeKarticom, pocetakNarudzbe } from '../utils/analytics';
 import { X, Minus, Plus, Trash2, Truck, CreditCard, Loader2, ShieldCheck, Globe } from 'lucide-react';
 
 export function CartDrawer() {
@@ -117,6 +118,7 @@ export function CartDrawer() {
         }
         
         if (data.redirectUrl) {
+          placanjeKarticom(data.reference || orderRef, cart);
           window.location.href = data.redirectUrl;
         } else {
           alert("Greška: Server nije vratio link za plaćanje od banke.");
@@ -158,6 +160,7 @@ export function CartDrawer() {
     
     const encodedMessage = encodeURIComponent(message);
     window.open(`https://wa.me/38269108055?text=${encodedMessage}`, '_blank');
+    narudzbaPouzecem(cart);
     setIsLoading(false);
     setOrderSuccess(true);
     clearCart();
@@ -524,7 +527,10 @@ export function CartDrawer() {
 
             {step === 'cart' ? (
               <button 
-                onClick={() => setStep('checkout')} 
+                onClick={() => {
+                  setStep('checkout');
+                  pocetakNarudzbe(cart);
+                }} 
                 className="w-full bg-brand-dark text-white py-4 rounded-full font-bold tracking-wide hover:bg-brand-pink transition-all shadow-lg shadow-brand-dark/20 flex justify-center items-center gap-2"
               >
                 NASTAVI NA PLAĆANJE
